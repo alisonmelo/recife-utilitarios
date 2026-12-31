@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Recife Utilitários — Comparador de Picapes CS e Furgões (KM Livre)</title>
+  <meta name="description" content="Compare os menores preços totais (com taxas) para aluguel de Picape Cabine Simples e Furgão com KM livre em Recife/PE — Janeiro 2027.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="brand">
+        <span class="brand__badge" aria-hidden="true">REC</span>
+        <div>
+          <h1 class="brand__title">Recife Utilitários</h1>
+          <p class="brand__subtitle">Picape Cabine Simples &amp; Furgão • KM Livre • Mesmo local</p>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <span id="data-source-pill" class="pill pill--snapshot">Snapshot Janeiro/2027</span>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          id="open-api-modal-btn"
+          command="show-modal"
+          commandfor="api-dialog"
+        >
+          Conectar API Ao Vivo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero Winner Banner -->
+    <section class="hero-card" aria-labelledby="hero-heading">
+      <div class="hero-card__copy">
+        <p class="eyebrow">Melhor tarifa encontrada • Janeiro 2027 (Qua→Sex, 2 diárias)</p>
+        <h2 id="hero-heading" class="hero-card__title">Carregando cotações de Recife/PE…</h2>
+        <p id="hero-meta" class="hero-card__meta">Aguarde enquanto sincronizamos as ofertas KM livre.</p>
+      </div>
+      <div class="hero-card__cta">
+        <div class="hero-price">
+          <span class="hero-price__label">Menor total com taxas</span>
+          <strong id="hero-price-value" class="hero-price__value">—</strong>
+        </div>
+        <a id="hero-book-link" class="btn btn--primary" href="#ranking-section" target="_blank" rel="noopener noreferrer">
+          Ver oferta vencedora ↗
+        </a>
+      </div>
+    </section>
+
+    <!-- 4 January 2027 Windows Quick-Select Strip -->
+    <section class="section" aria-labelledby="windows-heading">
+      <div class="section__head">
+        <h2 id="windows-heading" class="section__title">Janelas de Janeiro/2027 (Quarta a Sexta)</h2>
+        <button type="button" class="btn btn--ghost" id="btn-all-windows">Ver todas as janelas</button>
+      </div>
+      <div id="windows-grid" class="windows-grid" role="group" aria-label="Filtro rápido por janela de janeiro de 2027"></div>
+    </section>
+
+    <!-- Quick Filters Bar -->
+    <section class="filters-panel" aria-label="Filtros rápidos de busca">
+      <form id="filter-form" class="filters-grid">
+        <div class="field">
+          <label for="filter-window">Janela</label>
+          <select id="filter-window" name="window">
+            <option value="all">Todas as janelas (Jan/2027)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-type">Tipo de veículo</label>
+          <select id="filter-type" name="type">
+            <option value="all">Todos (Picape CS + Furgão)</option>
+            <option value="picape_cabine_simples">Picape Cabine Simples (Strada/Saveiro)</option>
+            <option value="furgao">Furgão (Fiorino/Kangoo/Master)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-supplier">Locadora</label>
+          <select id="filter-supplier" name="supplier">
+            <option value="all">Todas as locadoras</option>
+          </select>
+        </div>
+
+        <div class="field field--grow">
+          <label for="filter-query">Busca rápida</label>
+          <input
+            id="filter-query"
+            name="query"
+            type="search"
+            placeholder="Ex.: Fiorino, Strada, Saveiro, Aeroporto, Iputinga…"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="field field--actions">
+          <button type="button" id="btn-reset-filters" class="btn btn--ghost">Limpar</button>
+        </div>
+      </form>
+
+      <!-- Custom Live Search Bar (shown/active when connected to Live API) -->
+      <form id="live-query-form" class="live-query-bar" hidden>
+        <span class="live-query-bar__tag">Consulta ao vivo via API</span>
+        <label class="inline-field">
+          <span>Retirada</span>
+          <input type="date" id="live-retirada" value="2027-01-06" required>
+        </label>
+        <label class="inline-field">
+          <span>Devolução</span>
+          <input type="date" id="live-devolucao" value="2027-01-08" required>
+        </label>
+        <label class="inline-check">
+          <input type="checkbox" id="live-refresh">
+          <span>Ignorar cache</span>
+        </label>
+        <button type="submit" class="btn btn--primary" id="btn-live-search">Consultar agora</button>
+      </form>
+    </section>
+
+    <!-- KPIs -->
+    <section class="kpis" aria-label="Resumo da busca atual">
+      <article class="kpi">
+        <span class="kpi__label">Ofertas filtradas (KM Livre)</span>
+        <strong id="kpi-count" class="kpi__value">—</strong>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">Menor total c/ taxas</span>
+        <strong id="kpi-min" class="kpi__value kpi__value--accent">—</strong>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">Média total (2 diárias)</span>
+        <strong id="kpi-avg" class="kpi__value">—</strong>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">Última atualização</span>
+        <strong id="kpi-updated" class="kpi__value kpi__value--sm">—</strong>
+      </article>
+    </section>
+
+    <!-- Responsive Sortable Quotes Table -->
+    <section id="ranking-section" class="section" aria-labelledby="quotes-table-caption">
+      <div class="table-card">
+        <div tabindex="0" role="region" aria-labelledby="quotes-table-caption" class="table-wrapper">
+          <table id="quotes-table" class="quotes-table">
+            <caption id="quotes-table-caption">
+              Ranking de utilitários KM livre em Recife/PE (clique no cabeçalho para ordenar)
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" data-type="string">
+                  <button type="button" commandfor="quotes-table" command="--sort" aria-description="Ordenável">
+                    Locadora &amp; Veículo
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="string">
+                  <button type="button" commandfor="quotes-table" command="--sort" aria-description="Ordenável">
+                    Janela
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="string">
+                  <button type="button" commandfor="quotes-table" command="--sort" aria-description="Ordenável">
+                    Tipo
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="quotes-table" command="--sort" aria-description="Ordenável">
+                    Diária Base
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number" aria-sort="ascending">
+                  <button type="button" commandfor="quotes-table" command="--sort" aria-description="Ordenável">
+                    Total c/ Taxas
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="string">
+                  <button type="button" commandfor="quotes-table" command="--sort" aria-description="Ordenável">
+                    Pagamento &amp; Local
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col">Reserva</th>
+              </tr>
+            </thead>
+            <tbody id="quotes-tbody"></tbody>
+          </table>
+        </div>
+        <p id="empty-state" class="empty-state" hidden>
+          Nenhuma oferta encontrada com os filtros atuais. Limpe os filtros para ver todas as opções KM livre.
+        </p>
+      </div>
+      <div id="table-status" class="sr-only" role="status"></div>
+    </section>
+
+    <!-- Provider Audit Drawer -->
+    <section class="section">
+      <details class="audit-details">
+        <summary class="audit-details__summary">
+          <span>Auditoria das 12 fontes (APIs oficiais + Engenharia Reversa)</span>
+          <span id="audit-badge" class="pill pill--neutral">12 adapters</span>
+        </summary>
+        <div id="audit-grid" class="audit-grid"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>
+      <strong>Recife Utilitários Metasearch</strong> — Filtro estrito: Picape Cabine Simples (Strada/Saveiro CS) ou Furgão (Fiorino/Kangoo/Master) com <strong>KM Livre</strong> e devolução na mesma loja.
+    </p>
+  </footer>
+
+  <!-- Native Modal Dialog for Live API Configuration -->
+  <dialog id="api-dialog" closedby="any" aria-labelledby="api-dialog-title">
+    <div class="dialog-header">
+      <h1 id="api-dialog-title">Conectar API Ao Vivo</h1>
+      <button type="button" class="btn-icon" command="close" commandfor="api-dialog" aria-label="Fechar janela">✕</button>
+    </div>
+    <p class="dialog-desc">
+      No GitHub Pages, o painel carrega o snapshot JSON mais recente de Janeiro/2027. Se quiser consultar <strong>qualquer data em tempo real</strong>, informe a URL da sua API local (<code>http://localhost:3000</code>) ou de produção.
+    </p>
+    <form id="api-config-form" method="dialog" class="dialog-form">
+      <div class="field">
+        <label for="api-url-input">URL base da API (opcional)</label>
+        <input
+          id="api-url-input"
+          type="url"
+          placeholder="http://localhost:3000"
+          autofocus
+        >
+      </div>
+      <p id="api-test-feedback" class="dialog-feedback" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" id="btn-disconnect-api" class="btn btn--ghost">Usar Snapshot Estático</button>
+        <button type="button" id="btn-test-api" class="btn btn--secondary">Testar &amp; Conectar</button>
+        <button value="close" class="btn btn--primary">Fechar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
